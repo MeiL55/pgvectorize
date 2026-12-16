@@ -1,0 +1,24 @@
+-- Benchmark: Vectorized WHERE filtering (1M rows)
+-- Simple WHERE filter
+SELECT count(*) AS simple_filter_count FROM bench_filter WHERE col_int4 > 0;
+ simple_filter_count 
+---------------------
+              500516
+(1 row)
+
+-- Compound WHERE filter
+SELECT count(*) AS compound_filter_count FROM bench_filter
+    WHERE col_int4 > 0 AND col_float8 < 0;
+ compound_filter_count 
+-----------------------
+                256713
+(1 row)
+
+-- Filtered count with expression
+SELECT count(*) AS expr_filter_count FROM bench_filter
+    WHERE col_int4 + col_int2 > 0;
+ expr_filter_count 
+-------------------
+            500509
+(1 row)
+

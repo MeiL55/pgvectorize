@@ -1,0 +1,10 @@
+-- Baseline: Row-based mixed join count (pure PG tables, 1M rows)
+SET max_parallel_workers_per_gather = 0;
+SET enable_mergejoin = off;
+SELECT count(*) AS join_count
+FROM bench_mixed_main a JOIN bench_mixed_local b ON a.col_int4 = b.col_int4;
+ join_count 
+------------
+    6003884
+(1 row)
+

@@ -1,0 +1,20 @@
+-- Baseline: Row-based mixed join (pure PG tables, 1M rows)
+SET max_parallel_workers_per_gather = 0;
+SET enable_mergejoin = off;
+-- Mixed join sum
+SELECT sum(a.col_int4) AS mixed_sum
+FROM bench_mixed_main a JOIN bench_mixed_local b ON a.col_int4 = b.id;
+ mixed_sum  
+------------
+ -431604814
+(1 row)
+
+-- Mixed join with filter on PG side
+SELECT count(*) AS filtered_join_count
+FROM bench_mixed_main a JOIN bench_mixed_local b ON a.col_int4 = b.id
+WHERE b.val > 0;
+ filtered_join_count 
+---------------------
+             3001819
+(1 row)
+

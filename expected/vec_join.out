@@ -1,0 +1,65 @@
+-- Test: Vectorized join operations (data correctness)
+-- Generate two test parquet files with the same seed for guaranteed matches
+SELECT generate_test_parquet('/tmp/test_join_a.parquet', 42, 10, false, 0);
+ generate_test_parquet 
+-----------------------
+ 
+(1 row)
+
+SELECT generate_test_parquet('/tmp/test_join_b.parquet', 42, 10, false, 0);
+ generate_test_parquet 
+-----------------------
+ 
+(1 row)
+
+CREATE SERVER parquet_srv FOREIGN DATA WRAPPER parquet_fdw;
+CREATE FOREIGN TABLE join_a (
+    col_bool boolean,
+    col_int2 smallint,
+    col_int4 integer,
+    col_int8 bigint,
+    col_float4 real,
+    col_float8 double precision,
+    col_text text
+) SERVER parquet_srv OPTIONS (filename '/tmp/test_join_a.parquet');
+CREATE FOREIGN TABLE join_b (
+    col_bool boolean,
+    col_int2 smallint,
+    col_int4 integer,
+    col_int8 bigint,
+    col_float4 real,
+    col_float8 double precision,
+    col_text text
+) SERVER parquet_srv OPTIONS (filename '/tmp/test_join_b.parquet');
+-- Data: simple hash join
+SELECT a.col_int4 AS a_val, b.col_int4 AS b_val
+FROM join_a a JOIN join_b b ON a.col_int4 = b.col_int4
+ORDER BY a.col_int4, b.col_int4;
+ a_val  | b_val  
+--------+--------
+ -33540 | -33540
+ -11108 | -11108
+  -3549 |  -3549
+  -2700 |  -2700
+  28383 |  28383
+  30729 |  30729
+  72277 |  72277
+  81236 |  81236
+  88029 |  88029
+  88083 |  88083
+(10 rows)
+
+-- Data: join with sum (goes through VectorAgg + VectorHashJoin)
+SELECT sum(a.col_int4) AS total FROM join_a a JOIN join_b b ON a.col_int4 = b.col_int4;
+ total  
+--------
+ 337840
+(1 row)
+
+-- Data: join with count (goes through VectorAgg + VectorHashJoin)
+SELECT count(*) AS join_count FROM join_a a JOIN join_b b ON a.col_int4 = b.col_int4;
+ join_count 
+------------
+         10
+(1 row)
+

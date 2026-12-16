@@ -1,0 +1,5 @@
+/build*/
+/.cache/
+/results/
+/regression.*
+.DS_Store

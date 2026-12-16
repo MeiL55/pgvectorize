@@ -1,0 +1,2 @@
+-- pgvrewrite: vectorized query optimizer extension
+-- The planner hook is installed via _PG_init when loaded through shared_preload_libraries.

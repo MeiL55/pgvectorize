@@ -1,0 +1,44 @@
+-- Test: Scalar operations (aggregates and arithmetic expressions)
+SELECT generate_test_parquet('/tmp/test_all_types.parquet', 42, 10, false, 0);
+ generate_test_parquet 
+-----------------------
+ 
+(1 row)
+
+CREATE SERVER parquet_srv FOREIGN DATA WRAPPER parquet_fdw;
+CREATE FOREIGN TABLE test_all_types (
+    col_bool boolean,
+    col_int2 smallint,
+    col_int4 integer,
+    col_int8 bigint,
+    col_float4 real,
+    col_float8 double precision,
+    col_text text
+) SERVER parquet_srv OPTIONS (filename '/tmp/test_all_types.parquet');
+-- Aggregates
+SELECT sum(col_int4), min(col_int4), max(col_int4) FROM test_all_types;
+  sum   |  min   |  max  
+--------+--------+-------
+ 337840 | -33540 | 88083
+(1 row)
+
+-- Arithmetic expressions
+SELECT col_int4 + col_int2 AS sum_ints,
+       col_float8 - col_float4 AS diff_floats,
+       col_int4 * 2 AS doubled,
+       col_int8 / 100 AS divided
+FROM test_all_types;
+ sum_ints |    diff_floats     | doubled | divided 
+----------+--------------------+---------+---------
+   -34181 |  5131.661892675781 |  -67080 |    8460
+    87202 |  7586.264495117188 |  176058 |    3888
+    30482 |  6726.455306103516 |   61458 |   -5902
+    28481 | -4918.053296337891 |   56766 |    5140
+    81135 | -3789.999882910156 |  162472 |    1212
+    87482 | -6795.982192675781 |  176166 |   -3390
+    72120 |  4680.929101068115 |  144554 |    4302
+    -4266 | -6918.249793896484 |   -7098 |    6809
+    -2820 | -8218.661970703124 |   -5400 |   -7490
+   -11020 | 2242.3521268554687 |  -22216 |   -6678
+(10 rows)
+
